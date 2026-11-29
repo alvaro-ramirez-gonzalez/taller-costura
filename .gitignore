@@ -19,3 +19,5 @@ npm-debug.log*
 client_secret_*.json
 *.apps.googleusercontent.com.json
 
+.vercel
+.env*
