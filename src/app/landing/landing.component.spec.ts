@@ -20,7 +20,7 @@ function montar(): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
-function filaProducto(nombre: string, estado: 'activo' | 'oculto') {
+function filaProducto(nombre: string, estado: 'activo' | 'oculto', destacado = false) {
   return {
     id: nombre,
     nombre,
@@ -29,6 +29,7 @@ function filaProducto(nombre: string, estado: 'activo' | 'oculto') {
     precio: 540,
     imagenes: [],
     estado,
+    destacado,
     created_at: new Date().toISOString(),
   };
 }
@@ -39,29 +40,45 @@ describe('LandingComponent', () => {
     reiniciarSupabaseFake();
   });
 
-  it('publica los productos activos del catálogo', async () => {
+  it('publica solo los productos activos destacados', async () => {
     await configurar();
     const catalogo = TestBed.inject(CatalogService);
-    establecerFilas({ products: [filaProducto('Blusa de seda a medida', 'activo')] });
+    establecerFilas({
+      products: [
+        filaProducto('Blusa de seda a medida', 'activo', true),
+        filaProducto('Pantalón sin destacar', 'activo'),
+        filaProducto('Muestra confidencial del taller', 'oculto', true),
+      ],
+    });
     await catalogo.cargar();
 
     const elemento = montar();
     const texto = elemento.textContent ?? '';
+    const seccionProductos = elemento.querySelector('#productos');
 
     expect(texto).toContain('Productos del taller');
-    expect(texto).toContain('Blusa de seda a medida');
+    expect(seccionProductos?.textContent).toContain('Blusa de seda a medida');
+    expect(seccionProductos?.textContent).not.toContain('Pantalón sin destacar');
+    expect(seccionProductos?.textContent).not.toContain('Muestra confidencial del taller');
+    expect(texto).toContain('1 pieza disponible');
     expect(texto).toContain('$540.00');
     expect(elemento.querySelectorAll('.producto').length).toBeGreaterThan(0);
   });
 
-  it('mantiene fuera de la página pública los productos ocultos', async () => {
+  it('oculta la sección si no hay productos destacados activos', async () => {
     await configurar();
     const catalogo = TestBed.inject(CatalogService);
-    establecerFilas({ products: [filaProducto('Muestra confidencial del taller', 'oculto')] });
+    establecerFilas({
+      products: [
+        filaProducto('Pieza activa sin destacar', 'activo'),
+        filaProducto('Muestra confidencial del taller', 'oculto', true),
+      ],
+    });
     await catalogo.cargar();
 
     const elemento = montar();
 
+    expect(elemento.querySelector('#productos')).toBeNull();
     expect(elemento.textContent).not.toContain('Muestra confidencial del taller');
   });
 });

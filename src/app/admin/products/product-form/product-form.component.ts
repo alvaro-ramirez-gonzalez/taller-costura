@@ -86,6 +86,7 @@ export class ProductFormComponent {
     categoria: this.fb.nonNullable.control<CategoriaProducto | ''>('', [Validators.required]),
     precio: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,2})?$/)]),
     estado: this.fb.nonNullable.control<EstadoProducto>('activo', [Validators.required]),
+    destacado: this.fb.nonNullable.control(false),
   });
 
   readonly titulo = computed(() => (this.esEdicion ? 'Editar producto' : 'Agregar producto'));
@@ -103,6 +104,7 @@ export class ProductFormComponent {
         categoria: this.original.categoria,
         precio: String(this.original.precio),
         estado: this.original.estado,
+        destacado: this.original.destacado,
       });
     }
   }
@@ -125,6 +127,10 @@ export class ProductFormComponent {
 
   get estado() {
     return this.formulario.controls.estado;
+  }
+
+  get destacado() {
+    return this.formulario.controls.destacado;
   }
 
   get esActivo(): boolean {
@@ -264,6 +270,7 @@ export class ProductFormComponent {
       precio,
       imagenes: this.imagenes(),
       estado: valores.estado,
+      destacado: valores.destacado,
     };
 
     if (this.esEdicion && this.id) {

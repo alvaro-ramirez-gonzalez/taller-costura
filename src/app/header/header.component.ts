@@ -18,17 +18,7 @@ export class HeaderComponent {
   readonly rutaAcceso = computed(() => (this.auth.autenticado() ? '/admin/resumen' : '/admin/login'));
   readonly etiquetaAcceso = computed(() => (this.auth.autenticado() ? 'Dashboard' : 'Iniciar sesión'));
 
-  menuAbierto = false;
-
   get partesNombre(): string[] {
     return this.nombre.split('&').map((parte) => parte.trim());
-  }
-
-  alternarMenu(): void {
-    this.menuAbierto = !this.menuAbierto;
-  }
-
-  cerrarMenu(): void {
-    this.menuAbierto = false;
   }
 }

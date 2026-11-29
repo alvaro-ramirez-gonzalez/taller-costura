@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../admin/core/catalog.service';
 import { WorkshopService } from '../admin/core/workshop.service';
@@ -18,8 +18,8 @@ export class LandingComponent {
   private readonly catalogo = inject(CatalogService);
   private readonly taller = inject(WorkshopService);
 
-  // Solo se muestran al público los productos marcados como activos en el panel.
-  readonly productos = computed(() => this.catalogo.productos().filter((producto) => producto.estado === 'activo'));
+  readonly productos = this.catalogo.destacadosActivos;
+  readonly totalProductosActivos = this.catalogo.activos;
   readonly tallerDatos = this.taller.datos;
 
   get nombreTaller(): string {
@@ -62,6 +62,7 @@ export class LandingComponent {
 
   // Lista de nombres para el selector del formulario de contacto.
   get titulosServicios(): string[] {
-    return [...new Set([...this.servicios.map((s) => s.titulo), ...this.productos().map((p) => p.nombre)])];
+    const productosActivos = this.catalogo.productos().filter((producto) => producto.estado === 'activo');
+    return [...new Set([...this.servicios.map((s) => s.titulo), ...productosActivos.map((p) => p.nombre)])];
   }
 }

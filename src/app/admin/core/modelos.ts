@@ -17,6 +17,7 @@ export interface Producto {
   precio: number;
   imagenes: string[];
   estado: EstadoProducto;
+  destacado: boolean;
   creadoEn: string;
 }
 
