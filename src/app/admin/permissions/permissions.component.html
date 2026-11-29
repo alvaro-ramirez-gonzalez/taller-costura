@@ -1,0 +1,185 @@
+<app-page-header
+  eyebrow="Control de acceso"
+  titulo="Permisos"
+  [descripcion]="
+    'Administra quién puede entrar al panel. Las cuentas que se registran con Google quedan pendientes hasta que les otorgues acceso.'
+  ">
+  <button
+    class="adm-btn adm-btn--fantasma"
+    type="button"
+    [disabled]="cargando()"
+    (click)="recargar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+    {{ cargando() ? 'Actualizando…' : 'Actualizar' }}
+  </button>
+</app-page-header>
+
+<div class="filtros-fila" role="group" aria-label="Filtrar usuarios por acceso">
+  <button
+    class="adm-btn adm-btn--sm"
+    [class.adm-btn--primario]="filtro() === 'todos'"
+    [class.adm-btn--fantasma]="filtro() !== 'todos'"
+    type="button"
+    [attr.aria-pressed]="filtro() === 'todos'"
+    (click)="filtro.set('todos')">
+    Todos <span class="adm-mono">({{ contar('todos') }})</span>
+  </button>
+  <button
+    class="adm-btn adm-btn--sm"
+    [class.adm-btn--primario]="filtro() === 'admin'"
+    [class.adm-btn--fantasma]="filtro() !== 'admin'"
+    type="button"
+    [attr.aria-pressed]="filtro() === 'admin'"
+    (click)="filtro.set('admin')">
+    Con acceso <span class="adm-mono">({{ contar('admin') }})</span>
+  </button>
+  <button
+    class="adm-btn adm-btn--sm"
+    [class.adm-btn--primario]="filtro() === 'pendiente'"
+    [class.adm-btn--fantasma]="filtro() !== 'pendiente'"
+    type="button"
+    [attr.aria-pressed]="filtro() === 'pendiente'"
+    (click)="filtro.set('pendiente')">
+    Pendientes <span class="adm-mono">({{ contar('pendiente') }})</span>
+  </button>
+</div>
+
+@if (usuarios().length === 0) {
+  <div class="adm-card empty-state">
+    <span class="empty-state__icono" aria-hidden="true">
+      <span class="material-symbols-outlined">manage_accounts</span>
+    </span>
+    <h2>Aún no hay usuarios registrados</h2>
+    <p>Cuando alguien se registre con Google o cree una cuenta, aparecerá aquí para que puedas otorgarle acceso.</p>
+  </div>
+} @else if (sinResultados()) {
+  <div class="adm-card empty-state">
+    <span class="empty-state__icono" aria-hidden="true">
+      <span class="material-symbols-outlined">filter_alt_off</span>
+    </span>
+    <h2>No hay usuarios en este filtro</h2>
+    <p>Prueba con otro filtro para ver las cuentas registradas.</p>
+    <button class="adm-btn adm-btn--fantasma" type="button" (click)="filtro.set('todos')">Ver todos</button>
+  </div>
+} @else {
+  <div class="adm-card data-card tabla-permisos">
+    <div class="data-tabla-scroll">
+      <table class="data-tabla">
+        <thead>
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Cuenta</th>
+            <th scope="col">Registro</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acceso</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of filtrados(); track usuario.id) {
+            <tr>
+              <td>
+                <div class="permiso-usuario">
+                  @if (usuario.avatarUrl) {
+                    <img class="permiso-avatar" [src]="usuario.avatarUrl" [alt]="'Foto de ' + usuario.nombre" />
+                  } @else {
+                    <span class="permiso-iniciales" aria-hidden="true">{{ iniciales(usuario.nombre) }}</span>
+                  }
+                  <div class="permiso-datos">
+                    <p class="permiso-nombre">{{ usuario.nombre }}</p>
+                    <p class="permiso-correo">{{ usuario.correo }}</p>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="permiso-proveedor">{{ etiquetaProveedor(usuario.proveedor) }}</span>
+              </td>
+              <td>{{ formatearFecha(usuario.creadoEn) }}</td>
+              <td>
+                @if (usuario.esAdmin) {
+                  <span class="estado estado--listo">Con acceso</span>
+                } @else {
+                  <span class="estado estado--pendiente">Pendiente</span>
+                }
+              </td>
+              <td>
+                <div class="permiso-acciones">
+                  @if (usuario.esAdmin) {
+                    <button
+                      class="adm-btn adm-btn--fantasma adm-btn--sm"
+                      type="button"
+                      [disabled]="procesando() === usuario.id || esUsuarioActual(usuario)"
+                      [attr.aria-label]="'Revocar acceso a ' + usuario.nombre"
+                      (click)="revocar(usuario)">
+                      {{ procesando() === usuario.id ? 'Guardando…' : esUsuarioActual(usuario) ? 'Tu cuenta' : 'Revocar acceso' }}
+                    </button>
+                  } @else {
+                    <button
+                      class="adm-btn adm-btn--primario adm-btn--sm"
+                      type="button"
+                      [disabled]="procesando() === usuario.id"
+                      [attr.aria-label]="'Otorgar acceso a ' + usuario.nombre"
+                      (click)="otorgar(usuario)">
+                      {{ procesando() === usuario.id ? 'Guardando…' : 'Otorgar acceso' }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="productos-pie">
+      <p>Mostrando {{ filtrados().length }} usuarios</p>
+    </div>
+  </div>
+
+  <div class="lista-permisos-movil" aria-label="Lista de usuarios">
+    @for (usuario of filtrados(); track usuario.id) {
+      <article class="permiso-movil">
+        <header class="permiso-movil__cabecera">
+          <div class="permiso-usuario">
+            @if (usuario.avatarUrl) {
+              <img class="permiso-avatar" [src]="usuario.avatarUrl" [alt]="'Foto de ' + usuario.nombre" />
+            } @else {
+              <span class="permiso-iniciales" aria-hidden="true">{{ iniciales(usuario.nombre) }}</span>
+            }
+            <div class="permiso-datos">
+              <p class="permiso-nombre">{{ usuario.nombre }}</p>
+              <p class="permiso-correo">{{ usuario.correo }}</p>
+            </div>
+          </div>
+          @if (usuario.esAdmin) {
+            <span class="estado estado--listo">Con acceso</span>
+          } @else {
+            <span class="estado estado--pendiente">Pendiente</span>
+          }
+        </header>
+
+        <div class="permiso-movil__pie">
+          <div class="permiso-meta">
+            <span class="permiso-proveedor">{{ etiquetaProveedor(usuario.proveedor) }}</span>
+            <span>Registrado: {{ formatearFecha(usuario.creadoEn) }}</span>
+          </div>
+          @if (usuario.esAdmin) {
+            <button
+              class="adm-btn adm-btn--fantasma adm-btn--sm"
+              type="button"
+              [disabled]="procesando() === usuario.id || esUsuarioActual(usuario)"
+              (click)="revocar(usuario)">
+              {{ procesando() === usuario.id ? 'Guardando…' : esUsuarioActual(usuario) ? 'Tu cuenta' : 'Revocar acceso' }}
+            </button>
+          } @else {
+            <button
+              class="adm-btn adm-btn--primario adm-btn--sm"
+              type="button"
+              [disabled]="procesando() === usuario.id"
+              (click)="otorgar(usuario)">
+              {{ procesando() === usuario.id ? 'Guardando…' : 'Otorgar acceso' }}
+            </button>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}

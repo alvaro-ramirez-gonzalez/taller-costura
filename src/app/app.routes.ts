@@ -71,6 +71,11 @@ export const routes: Routes = [
         loadComponent: () => import('./admin/settings/settings.component').then((m) => m.SettingsComponent),
         title: 'Configuración — Panel del taller',
       },
+      {
+        path: 'permisos',
+        loadComponent: () => import('./admin/permissions/permissions.component').then((m) => m.PermissionsComponent),
+        title: 'Permisos — Panel del taller',
+      },
     ],
   },
   { path: '**', redirectTo: '' },

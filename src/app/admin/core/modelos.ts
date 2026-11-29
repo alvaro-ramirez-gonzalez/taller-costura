@@ -74,3 +74,15 @@ export interface ResultadoAcceso {
   error?: string;
   campo?: 'correo' | 'contrasena' | 'codigo';
 }
+
+export type RolUsuario = 'admin';
+
+export interface UsuarioAcceso {
+  id: string;
+  nombre: string;
+  correo: string;
+  avatarUrl: string;
+  proveedor: string;
+  creadoEn: string;
+  esAdmin: boolean;
+}

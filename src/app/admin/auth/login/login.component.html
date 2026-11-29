@@ -127,21 +127,24 @@
         </button>
       </form>
 
-      <div class="auth-separador" aria-hidden="true"><span>o continúa con</span></div>
+      <div class="auth-divisor" role="separator" aria-label="O continúa con">
+        <span>o continúa con</span>
+      </div>
 
       <button
-        class="adm-btn adm-btn--fantasma adm-btn--bloque"
+        class="adm-btn adm-btn--fantasma adm-btn--bloque auth-google"
         type="button"
         [class.adm-btn--cargando]="cargandoGoogle()"
-        [disabled]="cargando() || cargandoGoogle()"
+        [disabled]="cargandoGoogle() || cargando()"
         (click)="entrarConGoogle()">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="#4285F4" d="M21.805 10.023H12v3.955h5.627c-.243 1.3-.972 2.402-2.073 3.142v2.61h3.353c1.962-1.807 3.098-4.468 3.098-7.707 0-.744-.067-1.46-.2-2z"/>
-          <path fill="#34A853" d="M12 22c2.7 0 4.965-.895 6.62-2.27l-3.353-2.61c-.928.622-2.116.99-3.267.99-2.512 0-4.64-1.696-5.4-3.975H3.13v2.695A9.996 9.996 0 0 0 12 22z"/>
-          <path fill="#FBBC05" d="M6.6 14.135A6.01 6.01 0 0 1 6.287 12c0-.74.127-1.46.313-2.135V7.17H3.13A9.996 9.996 0 0 0 2 12c0 1.614.386 3.14 1.13 4.83l3.47-2.695z"/>
-          <path fill="#EA4335" d="M12 5.96c1.468 0 2.787.505 3.824 1.496l2.868-2.868C16.958 2.99 14.693 2 12 2A9.996 9.996 0 0 0 3.13 7.17l3.47 2.695C7.36 7.656 9.488 5.96 12 5.96z"/>
+        <svg class="auth-google__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M21.805 10.023h-9.79v3.955h5.627c-.243 1.27-.972 2.345-2.067 3.066v2.548h3.345c1.956-1.8 3.085-4.452 3.085-7.6 0-.734-.066-1.44-.2-2.17z"/>
+          <path fill="#34A853" d="M12.015 22c2.79 0 5.13-.924 6.84-2.508l-3.345-2.548c-.925.62-2.11.99-3.495.99-2.688 0-4.965-1.815-5.778-4.255H2.78v2.63A9.996 9.996 0 0 0 12.015 22z"/>
+          <path fill="#FBBC05" d="M6.237 13.68A6.01 6.01 0 0 1 5.922 12c0-.582.1-1.147.315-1.68V7.69H2.78A9.996 9.996 0 0 0 1.715 12c0 1.614.386 3.14 1.065 4.31l3.457-2.63z"/>
+          <path fill="#EA4335" d="M12.015 5.955c1.518 0 2.88.522 3.953 1.548l2.962-2.962C17.14 2.842 14.8 1.9 12.015 1.9A9.996 9.996 0 0 0 2.78 7.69l3.457 2.63c.813-2.44 3.09-4.365 5.778-4.365z"/>
         </svg>
-        {{ cargandoGoogle() ? 'Conectando con Google' : 'Continuar con Google' }}
+        {{ cargandoGoogle() ? 'Conectando con Google…' : 'Continuar con Google' }}
+      </button>
       </button>
 
       <a class="adm-btn adm-btn--fantasma adm-btn--bloque auth-volver" routerLink="/">
@@ -151,8 +154,8 @@
 
       <div class="auth-card__pie">
         <p>
-          ¿Primera vez? La cuenta se crea con un código de invitación.
-          <a class="adm-enlace" routerLink="/admin/registro">Registrar administrador</a>
+          ¿Primera vez? Puedes entrar con Google y un administrador aprobará tu acceso, o
+          <a class="adm-enlace" routerLink="/admin/registro">registrarte con código de invitación</a>.
         </p>
       </div>
 

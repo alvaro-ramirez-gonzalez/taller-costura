@@ -18,11 +18,13 @@ export class AuthService {
   private readonly sesionActual = signal<Administrador | null>(null);
   private readonly listoState = signal(false);
   private readonly esAdminState = signal(false);
+  private readonly accesoPendienteState = signal(false);
 
   readonly sesion = this.sesionActual.asReadonly();
   readonly autenticado = computed(() => this.sesionActual() !== null);
   readonly esAdmin = this.esAdminState.asReadonly();
   readonly listo = this.listoState.asReadonly();
+  readonly accesoPendiente = this.accesoPendienteState.asReadonly();
 
   constructor() {
     void this.inicializar();
@@ -65,6 +67,7 @@ export class AuthService {
       return { ok: false, error: 'Supabase no está configurado. Agrega tu anon key en environments.' };
     }
 
+    this.accesoPendienteState.set(false);
     const { data, error } = await this.supabase.auth.signInWithPassword({
       email: correo.trim().toLowerCase(),
       password: contrasena,
@@ -86,25 +89,24 @@ export class AuthService {
       this.sesionActual.set(null);
       return {
         ok: false,
-        error: 'Tu cuenta no tiene permisos de administrador.',
+        error: 'Tu cuenta no tiene permisos de administrador. Si te registraste con Google, espera a que un administrador apruebe tu acceso.',
       };
     }
     return { ok: true };
   }
 
-  async iniciarSesionConGoogle(returnUrl: string): Promise<ResultadoAcceso> {
+  async iniciarSesionConGoogle(returnUrl = '/admin/resumen'): Promise<ResultadoAcceso> {
     if (!this.configurado) {
       return { ok: false, error: 'Supabase no está configurado. Agrega tu anon key en environments.' };
     }
 
+    this.accesoPendienteState.set(false);
     const redirectTo = new URL('/admin/login', window.location.origin);
     redirectTo.searchParams.set('returnUrl', returnUrl);
 
     const { error } = await this.supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: redirectTo.toString(),
-      },
+      options: { redirectTo: redirectTo.toString() },
     });
 
     if (error) {
@@ -170,6 +172,11 @@ export class AuthService {
     }
     this.sesionActual.set(null);
     this.esAdminState.set(false);
+    this.accesoPendienteState.set(false);
+  }
+
+  limpiarAccesoPendiente(): void {
+    this.accesoPendienteState.set(false);
   }
 
   private async cargarRol(userId: string): Promise<void> {
@@ -180,7 +187,11 @@ export class AuthService {
       .maybeSingle();
 
     if (this.sesionActual()?.id !== userId) return;
-    this.esAdminState.set(!error && data?.role === 'admin');
+    const esAdmin = !error && data?.role === 'admin';
+    this.esAdminState.set(esAdmin);
+    if (!esAdmin) {
+      this.accesoPendienteState.set(true);
+    }
   }
 
   private async verificarAcceso(userId: string): Promise<void> {
@@ -188,6 +199,7 @@ export class AuthService {
     if (this.sesionActual()?.id !== userId) return;
     if (this.esAdminState()) return;
 
+    this.accesoPendienteState.set(true);
     if (this.configurado) await this.supabase.auth.signOut();
     this.sesionActual.set(null);
     this.esAdminState.set(false);

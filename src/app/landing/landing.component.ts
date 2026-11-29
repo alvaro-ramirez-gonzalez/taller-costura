@@ -37,7 +37,7 @@ export class LandingComponent {
     {
       titulo: 'Arreglos y ajustes',
       descripcion: 'Bastas, entalles, cambios de cierres y ajustes precisos para que tus prendas favoritas vuelvan a quedarte perfectas.',
-      precio: 'Desde $5',
+      precio: 'Cotización por cantidad',
       etiqueta: 'Ajuste al cuerpo',
       icono: 'straighten',
       beneficios: ['Bastas y dobladillos', 'Cambio de cierres', 'Ajustes de mangas y hombros'],
@@ -45,7 +45,7 @@ export class LandingComponent {
     {
       titulo: 'Confección a medida',
       descripcion: 'Vestidos, camisas, pantalones y más, confeccionados con tus medidas y a partir de la idea que imaginas.',
-      precio: 'Desde $25',
+      precio: 'Cotización por cantidad',
       etiqueta: 'Prenda exclusiva',
       icono: 'draw',
       beneficios: ['Toma de medidas personalizada', 'Prueba de calce', 'Acabados hechos para durar'],

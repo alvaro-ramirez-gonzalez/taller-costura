@@ -32,6 +32,7 @@ export class AdminLayoutComponent {
     { ruta: '/admin/pedidos', etiqueta: 'Pedidos', icono: 'receipt_long' },
     { ruta: '/admin/solicitudes', etiqueta: 'Solicitudes', icono: 'mark_email_unread' },
     { ruta: '/admin/clientes', etiqueta: 'Clientes', icono: 'group' },
+    { ruta: '/admin/permisos', etiqueta: 'Permisos', icono: 'admin_panel_settings' },
     { ruta: '/admin/configuracion', etiqueta: 'Configuración', icono: 'tune' },
   ];
 

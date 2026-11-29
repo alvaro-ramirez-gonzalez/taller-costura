@@ -61,6 +61,7 @@ export class LoginComponent {
       if (!this.auth.listo()) return;
 
       const pendienteGoogle = sessionStorage.getItem('auth-google-pendiente') === '1';
+
       if (this.auth.autenticado() && this.auth.esAdmin()) {
         sessionStorage.removeItem('auth-google-pendiente');
         void this.router.navigateByUrl(this.returnUrl);
@@ -70,7 +71,16 @@ export class LoginComponent {
       // Solo se muestra este rechazo si venimos de Google y no hubo un error del proveedor.
       if (pendienteGoogle && !this.auth.autenticado()) {
         sessionStorage.removeItem('auth-google-pendiente');
-        this.error.set('Tu cuenta de Google no tiene permisos de administrador.');
+        this.cargandoGoogle.set(false);
+        this.error.set(
+          'Tu cuenta de Google fue registrada, pero aún no tiene permiso de acceso. Un administrador debe aprobarla desde Permisos.',
+        );
+        return;
+      }
+
+      if (this.auth.accesoPendiente() && this.auth.autenticado() && !this.auth.esAdmin()) {
+        sessionStorage.removeItem('auth-google-pendiente');
+        void this.resolverAccesoPendiente();
       }
     });
   }
@@ -115,11 +125,10 @@ export class LoginComponent {
     sessionStorage.setItem('auth-google-pendiente', '1');
 
     const resultado = await this.auth.iniciarSesionConGoogle(this.returnUrl);
-    this.cargandoGoogle.set(false);
-
     if (!resultado.ok) {
       sessionStorage.removeItem('auth-google-pendiente');
-      this.error.set(resultado.error ?? 'No pudimos iniciar sesión con Google.');
+      this.cargandoGoogle.set(false);
+      this.error.set(resultado.error ?? 'No pudimos iniciar sesión con Google. Inténtalo de nuevo.');
     }
   }
 
@@ -148,6 +157,14 @@ export class LoginComponent {
     }
 
     await this.router.navigateByUrl(this.returnUrl);
+  }
+
+  private async resolverAccesoPendiente(): Promise<void> {
+    await this.auth.cerrarSesion();
+    this.cargandoGoogle.set(false);
+    this.error.set(
+      'Tu cuenta fue registrada, pero aún no tiene permiso de acceso. Un administrador debe aprobarla desde Permisos.',
+    );
   }
 
   private urlSegura(valor: string | null): string {

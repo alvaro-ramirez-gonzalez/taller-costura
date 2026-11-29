@@ -606,6 +606,38 @@ select.adm-input {
 
 .auth-volver { margin-top: 1rem; }
 
+.auth-divisor {
+  position: relative;
+  margin: 1.15rem 0;
+  text-align: center;
+}
+
+.auth-divisor::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--adm-linea);
+}
+
+.auth-divisor span {
+  position: relative;
+  padding: 0 0.75rem;
+  background: var(--adm-blanco);
+  color: var(--adm-gris);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.auth-google__icono {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
 .auth-legal {
   margin: 1.25rem 0 0;
   color: var(--adm-gris);
