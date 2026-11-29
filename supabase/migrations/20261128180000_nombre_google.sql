@@ -1,5 +1,3 @@
--- Perfil con nombre real para cuentas creadas con Google.
--- Google envía `full_name` y `name`; el registro por correo envía `nombre`.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -28,3 +26,7 @@ end;
 $$;
 
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+
+
+
