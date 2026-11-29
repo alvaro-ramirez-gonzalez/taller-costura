@@ -35,6 +35,13 @@ describe('HeaderComponent', () => {
     expect(acceso?.getAttribute('href')).toBe('/admin/login');
   });
 
+  it('no muestra el botón del menú móvil', async () => {
+    await configurar();
+    const elemento = await montar();
+
+    expect(elemento.querySelector('.menu-btn')).toBeNull();
+  });
+
   it('cambia a "Dashboard" cuando ya hay una sesión', async () => {
     await configurar();
     const auth = TestBed.inject(AuthService);

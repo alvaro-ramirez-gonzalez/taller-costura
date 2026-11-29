@@ -10,6 +10,7 @@ interface ProductoFila {
   precio: number | string;
   imagenes: string[] | null;
   estado: EstadoProducto;
+  destacado: boolean;
   created_at: string;
 }
 
@@ -25,6 +26,9 @@ export class CatalogService {
   readonly total = computed(() => this.productosState().length);
   readonly activos = computed(() => this.productosState().filter((p) => p.estado === 'activo').length);
   readonly ocultos = computed(() => this.productosState().filter((p) => p.estado === 'oculto').length);
+  readonly destacadosActivos = computed(() =>
+    this.productosState().filter((p) => p.estado === 'activo' && p.destacado),
+  );
 
   constructor() {
     void this.cargar();
@@ -35,7 +39,7 @@ export class CatalogService {
     this.cargandoState.set(true);
     const { data, error } = await this.supabase
       .from('products')
-      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,created_at')
+      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,destacado,created_at')
       .order('created_at', { ascending: false });
 
     this.cargandoState.set(false);
@@ -59,8 +63,9 @@ export class CatalogService {
         precio: datos.precio,
         imagenes,
         estado: datos.estado,
+        destacado: datos.destacado,
       })
-      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,created_at')
+      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,destacado,created_at')
       .single();
 
     if (error || !data) return null;
@@ -81,9 +86,10 @@ export class CatalogService {
         precio: datos.precio,
         imagenes,
         estado: datos.estado,
+        destacado: datos.destacado,
       })
       .eq('id', id)
-      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,created_at')
+      .select('id,nombre,descripcion,categoria,precio,imagenes,estado,destacado,created_at')
       .single();
 
     if (error || !data) return null;
@@ -147,6 +153,7 @@ export class CatalogService {
       precio: Number(fila.precio),
       imagenes: Array.isArray(fila.imagenes) ? fila.imagenes : [],
       estado: fila.estado,
+      destacado: fila.destacado,
       creadoEn: fila.created_at,
     };
   }

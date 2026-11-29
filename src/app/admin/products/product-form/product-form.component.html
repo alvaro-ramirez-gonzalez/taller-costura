@@ -141,6 +141,9 @@
                 <span class="producto-preview__estado" [class.producto-preview__estado--oculto]="!esActivo">
                   {{ esActivo ? 'Activo' : 'Oculto' }}
                 </span>
+                @if (destacado.value) {
+                  <span class="producto-preview__destacado">Destacado</span>
+                }
               </div>
               <div class="producto-preview__body">
                 <p class="producto-preview__categoria">{{ categoria.value || 'Categoría' }}</p>
@@ -154,6 +157,23 @@
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section class="adm-card form-panel" aria-labelledby="titulo-destacado-producto">
+          <header class="form-panel__cabecera">
+            <h2 id="titulo-destacado-producto">Producto destacado</h2>
+            <p>Selecciona si quieres mostrar esta pieza en la página principal.</p>
+          </header>
+          <div class="form-panel__cuerpo">
+            <label class="adm-switch" for="producto-destacado">
+              <input id="producto-destacado" type="checkbox" formControlName="destacado" />
+              <span class="adm-switch__pista" aria-hidden="true"></span>
+              <span class="adm-switch__texto">
+                <strong>{{ destacado.value ? 'Sí' : 'No' }}</strong>
+                <small>Si lo marcas como destacado, aparecerá en la página principal.</small>
+              </span>
+            </label>
           </div>
         </section>
 

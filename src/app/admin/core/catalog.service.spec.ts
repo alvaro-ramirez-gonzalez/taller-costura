@@ -18,9 +18,10 @@ const datosProducto: Omit<Producto, 'id' | 'creadoEn'> = {
   precio: 95,
   imagenes: [],
   estado: 'activo',
+  destacado: false,
 };
 
-function filaProducto(id: string, nombre: string, estado: 'activo' | 'oculto') {
+function filaProducto(id: string, nombre: string, estado: 'activo' | 'oculto', destacado = false) {
   return {
     id,
     nombre,
@@ -29,6 +30,7 @@ function filaProducto(id: string, nombre: string, estado: 'activo' | 'oculto') {
     precio: 100,
     imagenes: [],
     estado,
+    destacado,
     created_at: new Date().toISOString(),
   };
 }
@@ -60,6 +62,20 @@ describe('CatalogService', () => {
     expect(servicio.ocultos()).toBe(1);
   });
 
+  it('filtra solo productos activos y destacados', async () => {
+    establecerFilas({
+      products: [
+        filaProducto('a', 'Destacado activo', 'activo', true),
+        filaProducto('b', 'Normal activo', 'activo'),
+        filaProducto('c', 'Destacado oculto', 'oculto', true),
+      ],
+    });
+    const servicio = crearServicio();
+    await servicio.cargar();
+
+    expect(servicio.destacadosActivos().map((producto) => producto.nombre)).toEqual(['Destacado activo']);
+  });
+
   it('crea un producto y lo coloca al inicio', async () => {
     const servicio = crearServicio();
     const producto = await servicio.crear(datosProducto);
@@ -67,6 +83,7 @@ describe('CatalogService', () => {
     expect(producto?.nombre).toBe(datosProducto.nombre);
     expect(servicio.total()).toBe(1);
     expect(servicio.productos()[0].nombre).toBe(datosProducto.nombre);
+    expect(producto?.destacado).toBe(false);
     expect(servicio.obtener(producto?.id ?? '')?.precio).toBe(95);
   });
 
@@ -78,9 +95,11 @@ describe('CatalogService', () => {
       ...datosProducto,
       nombre: 'Vestido de lino bordado',
       estado: 'oculto',
+      destacado: true,
     });
 
     expect(actualizado?.nombre).toBe('Vestido de lino bordado');
+    expect(actualizado?.destacado).toBe(true);
     expect(servicio.obtener(original?.id ?? '')?.estado).toBe('oculto');
     expect(servicio.ocultos()).toBe(1);
   });

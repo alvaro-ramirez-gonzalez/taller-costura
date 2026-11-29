@@ -77,6 +77,7 @@ create table if not exists public.products (
   precio numeric(10,2) not null check (precio > 0),
   imagenes text[] not null default '{}'::text[],
   estado public.product_status not null default 'activo',
+  destacado boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

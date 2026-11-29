@@ -284,43 +284,6 @@
   gap: 10px;
 }
 
-.landing .menu-btn {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-content: center;
-  gap: 5px;
-  border: 1.5px solid var(--line-fuerte);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color 160ms ease;
-}
-
-.landing .menu-btn:hover { border-color: var(--ink); }
-
-.landing .menu-btn span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 160ms ease, opacity 160ms ease;
-}
-
-.landing .menu-btn[aria-expanded="true"] span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
-
-.landing .menu-btn[aria-expanded="true"] span:nth-child(2) {
-  opacity: 0;
-}
-
-.landing .menu-btn[aria-expanded="true"] span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
 /* --------------------------------------------------------------------------
    Portada
    -------------------------------------------------------------------------- */
@@ -1477,34 +1440,38 @@
 @media (max-width: 919px) {
   .landing .logo-lema { display: none; }
 
-  .landing .links {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 6px 24px 14px;
-    border: 1px solid var(--line);
-    border-top: 0;
-    border-radius: 0 0 16px 16px;
-    background: var(--surface);
-    box-shadow: 0 22px 36px rgb(31 42 55 / 12%);
+  .landing .nav {
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    padding-block: 12px;
   }
 
-  .landing .links.abierto { display: flex; }
+  .landing .nav-acciones {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .landing .links {
+    position: static;
+    order: 2;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 20px;
+    padding: 0;
+  }
 
   .landing .links a {
-    display: block;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
   }
 
-  .landing .links a::after { display: none; }
+  .landing .links a::after { bottom: 3px; }
+}
 
-  .landing .links li:last-child a { border-bottom: 0; }
+@media (min-width: 920px) {
+  .landing .links { display: flex; }
 }
 
 @media (max-width: 600px) {
@@ -1591,11 +1558,6 @@
   }
 
   .landing .nav-acciones { gap: 6px; }
-
-  .landing .menu-btn {
-    width: 40px;
-    height: 40px;
-  }
 }
 
 @media (min-width: 700px) {

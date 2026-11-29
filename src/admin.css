@@ -1226,6 +1226,7 @@ select.adm-input {
 .producto-preview__placeholder .material-symbols-outlined { font-size: 2rem; color: #8c98aa; }
 .producto-preview__estado { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.22rem 0.55rem; border-radius: 999px; background: rgb(47 107 82 / 12%); color: var(--adm-verde); font: 700 0.58rem var(--adm-fuente-datos); letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(4px); }
 .producto-preview__estado--oculto { background: rgb(100 112 138 / 14%); color: var(--adm-gris-oscuro); }
+.producto-preview__destacado { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.22rem 0.55rem; border-radius: 999px; background: rgb(176 122 18 / 14%); color: #805600; font: 700 0.58rem var(--adm-fuente-datos); letter-spacing: 0.08em; text-transform: uppercase; backdrop-filter: blur(4px); }
 .producto-preview__body { padding: 1rem 1rem 1.05rem; }
 .producto-preview__categoria { margin: 0; color: var(--adm-hilo); font: 700 0.62rem var(--adm-fuente-datos); letter-spacing: 0.12em; text-transform: uppercase; }
 .producto-preview__nombre { margin: 0.35rem 0 0; font-size: 1.15rem; line-height: 1.25; letter-spacing: -0.02em; }
