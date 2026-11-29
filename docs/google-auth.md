@@ -98,6 +98,16 @@ No hay que tocar `src/environments/`: ya apunta al proyecto correcto.
 
 Ese rechazo es intencional. La cuenta queda creada en **Authentication → Users**, pero sin permisos.
 
+Comprobación rápida de que el proveedor está activo (sin abrir la app):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" \
+  "https://enjcppdfxmschfwkwzpe.supabase.co/auth/v1/authorize?provider=google&redirect_to=http://localhost:4200/admin/login"
+```
+
+- `302` (redirección a `accounts.google.com`): proveedor habilitado.
+- `400` con `Unsupported provider: provider is not enabled`: falta activar Google en Supabase.
+
 Para diagnosticar:
 
 - **Authentication → Logs** en Supabase: errores del proveedor y del callback.
@@ -451,11 +461,11 @@ Desventaja: hay que mantener la lista; si el alta falla, el correo ya pudo haber
 
 ---
 
-## 9. Ajuste recomendado: nombre real desde Google
+## 9. Nombre real desde Google (aplicado)
 
-El trigger actual (`handle_new_user`) lee `raw_user_meta_data ->> 'nombre'`, pero Google envía `full_name` y `name`. Resultado: el perfil de un usuario de Google queda con la parte anterior a la `@`.
+`handle_new_user` ahora lee `nombre`, `full_name` y `name` en ese orden. Resultado: el perfil de una cuenta de Google conserva el nombre real en lugar de la parte anterior a la `@`.
 
-Migración opcional para corregirlo:
+Migración aplicada: `supabase/migrations/20261128180000_nombre_google.sql`.
 
 ```sql
 create or replace function public.handle_new_user()
@@ -513,7 +523,7 @@ $$;
 - [ ] Rechazo probado con una cuenta sin rol.
 - [ ] (Opcional) Edge Function `registrar-google` desplegada y secreto configurado.
 - [ ] (Opcional) `/admin/registro` agregado a Redirect URLs.
-- [ ] (Opcional) Migración de `handle_new_user` aplicada.
+- [x] Migración de nombre desde Google aplicada (`20261128180000_nombre_google.sql`).
 
 ---
 
@@ -540,6 +550,7 @@ $$;
 - `src/app/admin/auth/login/login.component.html`
 - `supabase/migrations/20261127000000_init.sql`
 - `supabase/migrations/20261127193000_seguridad_roles_admin.sql`
+- `supabase/migrations/20261128180000_nombre_google.sql`
 
 **Para la Opción B:**
 
@@ -551,3 +562,70 @@ $$;
 **Para la Opción C:**
 
 - `supabase/migrations/20261129000000_correos_autorizados.sql` (nuevo)
+
+---
+
+## 14. Despliegue en Vercel
+
+El repositorio ya incluye `vercel.json` con el build de Angular y el fallback de SPA, y `.nvmrc` con Node 22.
+
+### 14.1 Desplegar
+
+1. Sube el repositorio a GitHub (sin el JSON de credenciales de Google).
+2. En Vercel: **Add New → Project → Import** el repositorio.
+3. Framework Preset: **Angular**.
+4. Build Command: `npm run build` (lo toma de `vercel.json`).
+5. Output Directory: `dist/taller-costura/browser` (lo toma de `vercel.json`).
+6. Deploy.
+
+No hace falta configurar variables de entorno: `src/environments/environment.ts` ya tiene la URL y la anon key de Supabase. La anon key es pública; la seguridad la dan RLS y `public.user_roles`.
+
+> El rewrite de `vercel.json` es necesario para que rutas como `/admin/login` funcionen al refrescar o entrar directo, y no devuelvan 404.
+
+### 14.2 Dominio de producción
+
+Supón que Vercel te dio `https://taller-costura.vercel.app` (o tu dominio propio).
+
+**Google Cloud → Clients → tu cliente OAuth → Authorized JavaScript origins**
+
+```text
+https://taller-costura.vercel.app
+```
+
+El **Authorized redirect URI no cambia**: sigue siendo
+
+```text
+https://enjcppdfxmschfwkwzpe.supabase.co/auth/v1/callback
+```
+
+**Supabase → Authentication → URL Configuration**
+
+```text
+Site URL:
+https://taller-costura.vercel.app
+
+Redirect URLs:
+http://localhost:4200/**
+https://taller-costura.vercel.app/**
+```
+
+La app arma el `redirectTo` con `window.location.origin`, así que en producción usará el dominio de Vercel automáticamente.
+
+### 14.3 Vista previa (preview deployments)
+
+Cada deploy de preview tiene un dominio distinto (`https://taller-costura-git-rama-...vercel.app`). Para que Google funcione ahí, agrega ese dominio a **Redirect URLs** de Supabase (o un patrón como `https://*-tu-equipo.vercel.app/**`). Si no lo agregas, Supabase vuelve al Site URL y la sesión parece perderse.
+
+### 14.4 Probar
+
+1. Abre `https://tu-dominio/admin/login`.
+2. Pulsa «Continuar con Google».
+3. Si la cuenta no tiene rol, se rechaza igual que en local.
+4. Asigna el rol con el SQL de la sección 5 y vuelve a entrar.
+
+### 14.5 Dominio propio
+
+Si agregas un dominio en Vercel:
+
+- Agrégalo a **Authorized JavaScript origins** en Google.
+- Actualiza **Site URL** y **Redirect URLs** en Supabase.
+- El redirect URI de Google sigue siendo el callback de Supabase.

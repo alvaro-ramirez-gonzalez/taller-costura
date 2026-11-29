@@ -42,9 +42,19 @@ export class LoginComponent {
       this.aviso.set('La cuenta de administrador quedó creada. Ya puedes iniciar sesión.');
     }
 
-    const errorOauth = parametros.get('error_description') ?? parametros.get('error');
-    if (errorOauth) {
-      this.error.set('No pudimos iniciar sesión con Google. Inténtalo de nuevo.');
+    // Un error del proveedor manda sobre el aviso genérico de "sin permisos".
+    const codigoErrorOauth = parametros.get('error');
+    const descripcionErrorOauth = parametros.get('error_description') ?? '';
+    if (codigoErrorOauth || descripcionErrorOauth) {
+      sessionStorage.removeItem('auth-google-pendiente');
+      const cancelado =
+        codigoErrorOauth === 'access_denied' ||
+        descripcionErrorOauth.toLowerCase().includes('access_denied');
+      this.error.set(
+        cancelado
+          ? 'Cancelaste el inicio de sesión con Google. Puedes intentarlo de nuevo cuando quieras.'
+          : 'No pudimos iniciar sesión con Google. Inténtalo de nuevo en unos minutos.',
+      );
     }
 
     effect(() => {
@@ -57,6 +67,7 @@ export class LoginComponent {
         return;
       }
 
+      // Solo se muestra este rechazo si venimos de Google y no hubo un error del proveedor.
       if (pendienteGoogle && !this.auth.autenticado()) {
         sessionStorage.removeItem('auth-google-pendiente');
         this.error.set('Tu cuenta de Google no tiene permisos de administrador.');

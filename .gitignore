@@ -15,3 +15,7 @@ npm-debug.log*
 .env.*
 *.local
 
+# Credenciales OAuth de Google (nunca subir al repo)
+client_secret_*.json
+*.apps.googleusercontent.com.json
+

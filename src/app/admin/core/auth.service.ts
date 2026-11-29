@@ -213,13 +213,25 @@ export class AuthService {
 
   private mapearUsuario(user: { id: string; email?: string; created_at?: string; user_metadata?: Record<string, unknown> }): Administrador {
     const metadata = user.user_metadata ?? {};
-    const nombre = typeof metadata['nombre'] === 'string' ? metadata['nombre'] : (user.email?.split('@')[0] ?? 'Administrador');
+    // Google envía `full_name` y `name`; el registro por correo envía `nombre`.
+    const nombre =
+      this.textoMetadata(metadata['nombre']) ??
+      this.textoMetadata(metadata['full_name']) ??
+      this.textoMetadata(metadata['name']) ??
+      user.email?.split('@')[0] ??
+      'Administrador';
     return {
       id: user.id,
       nombre,
       correo: user.email ?? '',
       creadoEn: user.created_at ?? new Date().toISOString(),
     };
+  }
+
+  private textoMetadata(valor: unknown): string | null {
+    if (typeof valor !== 'string') return null;
+    const texto = valor.trim();
+    return texto === '' ? null : texto;
   }
 
   private mapearErrorAuth(mensaje: string, contexto: 'login' | 'registro'): ResultadoAcceso {

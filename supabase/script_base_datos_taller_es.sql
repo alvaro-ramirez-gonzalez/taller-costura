@@ -168,7 +168,13 @@ begin
   insert into public.profiles (id, nombre, correo)
   values (
     new.id,
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'nombre'), ''), split_part(new.email, '@', 1), 'Administrador'),
+    coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'nombre'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+      split_part(new.email, '@', 1),
+      'Administrador'
+    ),
     coalesce(new.email, '')
   )
   on conflict (id) do update
