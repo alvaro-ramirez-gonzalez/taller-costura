@@ -24,6 +24,8 @@ const usuarios: Array<{ usuario: UsuarioFake; contrasena: string }> = [];
 let sesion: SesionFake | null = null;
 let escucha: EscuchaAuth | null = null;
 let contador = 0;
+let fallarSignOutGlobal = false;
+let ultimoScopeSignOut: string | null = null;
 
 export function reiniciarSupabaseFake(): void {
   tablas.clear();
@@ -31,6 +33,17 @@ export function reiniciarSupabaseFake(): void {
   sesion = null;
   escucha = null;
   contador = 0;
+  fallarSignOutGlobal = false;
+  ultimoScopeSignOut = null;
+}
+
+/** Simula un fallo de red al cerrar la sesión con alcance global. */
+export function configurarFalloSignOutGlobal(fallar: boolean): void {
+  fallarSignOutGlobal = fallar;
+}
+
+export function scopeSignOut(): string | null {
+  return ultimoScopeSignOut;
 }
 
 export function establecerFilas(nuevas: Record<string, Fila[]>): void {
@@ -261,7 +274,11 @@ export function crearSupabaseFalso() {
         }
         return { data: { user: crearUsuario(email, password, options?.data) }, error: null };
       },
-      signOut: async () => {
+      signOut: async (opciones?: { scope?: string }) => {
+        ultimoScopeSignOut = opciones?.scope ?? 'global';
+        if (fallarSignOutGlobal && ultimoScopeSignOut === 'global') {
+          return { error: { message: 'No se pudo revocar la sesión en el servidor.' } };
+        }
         sesion = null;
         escucha?.('SIGNED_OUT', null);
         return { error: null };

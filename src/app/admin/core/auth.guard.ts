@@ -10,6 +10,13 @@ export const authGuard: CanActivateFn = async (_ruta, estado) => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   }
 
+  if (auth.autenticado() && !auth.sesionVigente()) {
+    await auth.cerrarSesion();
+    return router.createUrlTree(['/admin/login'], {
+      queryParams: { returnUrl: estado.url, sesion: 'inactiva' },
+    });
+  }
+
   if (auth.autenticado() && auth.esAdmin()) return true;
 
   if (auth.autenticado() && !auth.esAdmin()) {

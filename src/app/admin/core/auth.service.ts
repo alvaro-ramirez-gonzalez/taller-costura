@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { SUPABASE_CLIENTE, SUPABASE_CONFIGURADO } from './supabase.client';
 import { Administrador, ResultadoAcceso } from './modelos';
 
@@ -10,15 +10,22 @@ interface RegistroAdministrador {
 }
 
 const CODIGO_INVITACION = 'TALLER-2026';
+const MINUTOS_INACTIVIDAD = 30;
+const UMBRAL_INACTIVIDAD_MS = MINUTOS_INACTIVIDAD * 60 * 1000;
+const INTERVALO_VERIFICACION_MS = 30_000;
+const CLAVE_ULTIMA_ACTIVIDAD = 'taller-ultima-actividad';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly supabase = inject(SUPABASE_CLIENTE);
   private readonly configurado = inject(SUPABASE_CONFIGURADO);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly sesionActual = signal<Administrador | null>(null);
   private readonly listoState = signal(false);
   private readonly esAdminState = signal(false);
   private readonly accesoPendienteState = signal(false);
+  private ultimaActividad = 0;
+  private temporizadorInactividad: ReturnType<typeof setInterval> | null = null;
 
   readonly sesion = this.sesionActual.asReadonly();
   readonly autenticado = computed(() => this.sesionActual() !== null);
@@ -27,7 +34,29 @@ export class AuthService {
   readonly accesoPendiente = this.accesoPendienteState.asReadonly();
 
   constructor() {
+    this.ultimaActividad = this.leerUltimaActividad();
+    this.instalarEscuchasActividad();
+    this.temporizadorInactividad = setInterval(() => {
+      if (this.autenticado() && !this.sesionVigente()) void this.cerrarSesion();
+    }, INTERVALO_VERIFICACION_MS);
+    this.destroyRef.onDestroy(() => this.removerEscuchasActividad());
     void this.inicializar();
+  }
+
+  /** Indica si la sesión sigue dentro del tiempo de inactividad permitido. */
+  sesionVigente(): boolean {
+    if (this.ultimaActividad <= 0) return true;
+    return Date.now() - this.ultimaActividad < UMBRAL_INACTIVIDAD_MS;
+  }
+
+  /** Registra interacción del usuario. La renovación automática del token no la cuenta. */
+  registrarActividad(ahora = Date.now()): void {
+    this.ultimaActividad = ahora;
+    try {
+      localStorage.setItem(CLAVE_ULTIMA_ACTIVIDAD, String(ahora));
+    } catch {
+      // Almacenamiento bloqueado: la inactividad se sigue controlando en memoria.
+    }
   }
 
   async inicializar(): Promise<void> {
@@ -36,8 +65,30 @@ export class AuthService {
       return;
     }
 
+    // Suscribirse antes de leer la sesión para no perder eventos durante la espera.
+    this.supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user;
+      if (event === 'SIGNED_OUT' || !user) {
+        this.sesionActual.set(null);
+        this.esAdminState.set(false);
+        this.limpiarActividad();
+        return;
+      }
+      this.sesionActual.set(this.mapearUsuario(user));
+      // TOKEN_REFRESHED no cuenta como actividad: el auto-refresh duraría para siempre.
+      if (event === 'SIGNED_IN') this.registrarActividad();
+      void this.cargarPerfil(user.id, user.email ?? '');
+      void this.verificarAcceso(user.id);
+    });
+
     const { data } = await this.supabase.auth.getSession();
     if (data.session?.user) {
+      if (!this.sesionVigente()) {
+        await this.cerrarSesion();
+        this.listoState.set(true);
+        return;
+      }
+      this.registrarActividad();
       this.sesionActual.set(this.mapearUsuario(data.session.user));
       await Promise.all([
         this.cargarPerfil(data.session.user.id, data.session.user.email ?? ''),
@@ -46,18 +97,6 @@ export class AuthService {
     } else {
       this.esAdminState.set(false);
     }
-
-    this.supabase.auth.onAuthStateChange((_event, session) => {
-      const user = session?.user;
-      if (!user) {
-        this.sesionActual.set(null);
-        this.esAdminState.set(false);
-        return;
-      }
-      this.sesionActual.set(this.mapearUsuario(user));
-      void this.cargarPerfil(user.id, user.email ?? '');
-      void this.verificarAcceso(user.id);
-    });
 
     this.listoState.set(true);
   }
@@ -78,6 +117,7 @@ export class AuthService {
     }
 
     if (data.user) {
+      this.registrarActividad();
       this.sesionActual.set(this.mapearUsuario(data.user));
       await Promise.all([
         this.cargarPerfil(data.user.id, data.user.email ?? correo),
@@ -144,6 +184,7 @@ export class AuthService {
     }
 
     if (data.user) {
+      this.registrarActividad();
       this.sesionActual.set({
         id: data.user.id,
         nombre,
@@ -168,15 +209,87 @@ export class AuthService {
 
   async cerrarSesion(): Promise<void> {
     if (this.configurado) {
-      await this.supabase.auth.signOut();
+      try {
+        // Revoca el refresh token en el servidor; si falla, al menos se borra este dispositivo.
+        const { error } = await this.supabase.auth.signOut({ scope: 'global' });
+        if (error) await this.supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        try {
+          await this.supabase.auth.signOut({ scope: 'local' });
+        } catch {
+          // La limpieza local se hace de todas formas más abajo.
+        }
+      }
     }
-    this.sesionActual.set(null);
-    this.esAdminState.set(false);
-    this.accesoPendienteState.set(false);
+    this.limpiarEstadoSesion();
   }
 
   limpiarAccesoPendiente(): void {
     this.accesoPendienteState.set(false);
+  }
+
+  private readonly alInteractuar = (): void => {
+    // Antes de inicializar no se puede saber si hay sesión guardada que haya caducado.
+    if (!this.listo()) return;
+    if (this.autenticado() && !this.sesionVigente()) {
+      void this.cerrarSesion();
+      return;
+    }
+    this.registrarActividad();
+  };
+
+  private readonly alCambiarVisibilidad = (): void => {
+    if (document.visibilityState === 'visible') this.alInteractuar();
+  };
+
+  private instalarEscuchasActividad(): void {
+    const eventos = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'focus'] as const;
+    for (const evento of eventos) {
+      window.addEventListener(evento, this.alInteractuar, { passive: true });
+    }
+    document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+  }
+
+  private removerEscuchasActividad(): void {
+    const eventos = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'focus'] as const;
+    for (const evento of eventos) {
+      window.removeEventListener(evento, this.alInteractuar);
+    }
+    document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
+    if (this.temporizadorInactividad !== null) {
+      clearInterval(this.temporizadorInactividad);
+      this.temporizadorInactividad = null;
+    }
+  }
+
+  private limpiarEstadoSesion(): void {
+    this.sesionActual.set(null);
+    this.esAdminState.set(false);
+    this.accesoPendienteState.set(false);
+    this.limpiarActividad();
+    try {
+      sessionStorage.removeItem('auth-google-pendiente');
+    } catch {
+      // Almacenamiento de sesión no disponible.
+    }
+  }
+
+  private limpiarActividad(): void {
+    this.ultimaActividad = 0;
+    try {
+      localStorage.removeItem(CLAVE_ULTIMA_ACTIVIDAD);
+    } catch {
+      // Almacenamiento bloqueado: sólo se limpia el valor en memoria.
+    }
+  }
+
+  private leerUltimaActividad(): number {
+    try {
+      const valor = Number(localStorage.getItem(CLAVE_ULTIMA_ACTIVIDAD));
+      return Number.isFinite(valor) && valor > 0 ? valor : 0;
+    } catch {
+      return 0;
+    }
   }
 
   private async cargarRol(userId: string): Promise<void> {

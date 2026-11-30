@@ -38,6 +38,8 @@ export class LoginComponent {
 
     if (parametros.get('sesion') === 'cerrada') {
       this.aviso.set('Cerraste sesión correctamente. Tus datos siguen guardados en este equipo.');
+    } else if (parametros.get('sesion') === 'inactiva') {
+      this.aviso.set('Cerramos tu sesión por inactividad. Vuelve a iniciar sesión para continuar.');
     } else if (parametros.get('registrado') === '1') {
       this.aviso.set('La cuenta de administrador quedó creada. Ya puedes iniciar sesión.');
     }

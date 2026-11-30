@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthService } from './auth.service';
 import { proveedoresSupabaseFake } from './testing/proveedores-fake';
-import { reiniciarSupabaseFake, sembrarRol } from './testing/supabase-fake';
+import {
+  configurarFalloSignOutGlobal,
+  reiniciarSupabaseFake,
+  scopeSignOut,
+  sembrarRol,
+} from './testing/supabase-fake';
 
 function crearServicio(): AuthService {
   TestBed.resetTestingModule();
@@ -101,5 +106,59 @@ describe('AuthService', () => {
     expect(servicio.autenticado()).toBe(false);
     expect(servicio.esAdmin()).toBe(false);
     expect(servicio.sesion()).toBeNull();
+  });
+
+  it('cierra la sesión en este equipo aunque falle la revocación en el servidor', async () => {
+    const servicio = crearServicio();
+    await servicio.registrar(datosRegistro);
+    sembrarRol(datosRegistro.correo, 'admin');
+    await servicio.iniciarSesion(datosRegistro.correo, datosRegistro.contrasena);
+    configurarFalloSignOutGlobal(true);
+
+    await servicio.cerrarSesion();
+
+    expect(servicio.autenticado()).toBe(false);
+    expect(servicio.esAdmin()).toBe(false);
+    expect(servicio.sesion()).toBeNull();
+    expect(scopeSignOut()).toBe('local');
+    expect(localStorage.getItem('taller-ultima-actividad')).toBeNull();
+  });
+
+  it('marca la sesión como no vigente después del umbral de inactividad', () => {
+    const servicio = crearServicio();
+    expect(servicio.sesionVigente()).toBe(true);
+
+    servicio.registrarActividad(Date.now() - 31 * 60 * 1000);
+
+    expect(servicio.sesionVigente()).toBe(false);
+  });
+
+  it('no restaura una sesión con actividad antigua', async () => {
+    const servicio = crearServicio();
+    await servicio.registrar(datosRegistro);
+    sembrarRol(datosRegistro.correo, 'admin');
+    await servicio.iniciarSesion(datosRegistro.correo, datosRegistro.contrasena);
+
+    servicio.registrarActividad(Date.now() - 31 * 60 * 1000);
+    const reiniciado = crearServicio();
+    await reiniciado.inicializar();
+
+    expect(reiniciado.autenticado()).toBe(false);
+    expect(reiniciado.esAdmin()).toBe(false);
+  });
+
+  it('restaura la sesión cuando la actividad es reciente', async () => {
+    const servicio = crearServicio();
+    await servicio.registrar(datosRegistro);
+    sembrarRol(datosRegistro.correo, 'admin');
+    await servicio.iniciarSesion(datosRegistro.correo, datosRegistro.contrasena);
+
+    servicio.registrarActividad(Date.now() - 10_000);
+    const reiniciado = crearServicio();
+    await reiniciado.inicializar();
+
+    expect(reiniciado.autenticado()).toBe(true);
+    expect(reiniciado.esAdmin()).toBe(true);
+    expect(reiniciado.sesionVigente()).toBe(true);
   });
 });
