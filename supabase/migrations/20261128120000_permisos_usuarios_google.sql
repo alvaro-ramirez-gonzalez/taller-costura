@@ -54,8 +54,9 @@ $$;
 
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
--- user_roles: los administradores pueden ver y gestionar roles
-grant select, insert, delete on public.user_roles to authenticated;
+-- user_roles: los administradores pueden ver y gestionar roles.
+-- UPDATE es necesario porque el frontend usa upsert (INSERT ... ON CONFLICT DO UPDATE).
+grant select, insert, update, delete on public.user_roles to authenticated;
 
 drop policy if exists user_roles_admin_select on public.user_roles;
 create policy user_roles_admin_select on public.user_roles
@@ -69,13 +70,20 @@ for insert
 to authenticated
 with check (public.is_admin() and role = 'admin');
 
+drop policy if exists user_roles_admin_update on public.user_roles;
+create policy user_roles_admin_update on public.user_roles
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin() and role = 'admin');
+
 drop policy if exists user_roles_admin_delete on public.user_roles;
 create policy user_roles_admin_delete on public.user_roles
 for delete
 to authenticated
-using (public.is_admin());
+using (public.is_admin() and user_id <> (select auth.uid()));
 
 -- Evitar que un admin se quite su propio acceso por accidente desde la UI
--- (la UI también lo valida; esto no bloquea a nivel DB para no complicar mantenimiento).
+-- (la UI también lo valida; la política de delete lo refuerza a nivel DB).
 
 commit;

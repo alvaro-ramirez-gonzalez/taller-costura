@@ -153,6 +153,8 @@ where user_id = (select id from auth.users where lower(email) = lower('correo@gm
 
 Después de asignar el rol, la persona debe cerrar sesión y volver a entrar (o simplemente iniciar sesión de nuevo) para que la app lo detecte.
 
+También puedes otorgarlo desde el panel (**Permisos → Otorgar admin**). Para que el botón funcione debe estar aplicada la migración `supabase/migrations/20261128120000_permisos_usuarios_google.sql`: concede `SELECT, INSERT, UPDATE, DELETE` en `public.user_roles` al rol `authenticated` y crea las políticas RLS de administrador. Sin esa migración, Supabase responde `permission denied for table user_roles` porque el frontend usa `upsert` (INSERT ... ON CONFLICT DO UPDATE) y antes solo tenía `SELECT`.
+
 Esta opción no requiere cambios de código y es la más segura para un equipo pequeño.
 
 ---
@@ -524,6 +526,7 @@ $$;
 - [ ] (Opcional) Edge Function `registrar-google` desplegada y secreto configurado.
 - [ ] (Opcional) `/admin/registro` agregado a Redirect URLs.
 - [x] Migración de nombre desde Google aplicada (`20261128180000_nombre_google.sql`).
+- [x] Migración de permisos para Google aplicada (`20261128120000_permisos_usuarios_google.sql`).
 
 ---
 
@@ -534,7 +537,8 @@ $$;
 | `redirect_uri_mismatch` | El callback en Google no coincide exactamente | Copia el callback desde Supabase → Providers → Google |
 | «Unsupported provider: provider is not enabled» | Google no está activo en Supabase | Actívalo y guarda Client ID/Secret |
 | Vuelve al login sin sesión | La URL de retorno no está permitida en Supabase | Agrégala en **Redirect URLs** |
-| «Tu cuenta de Google no tiene permisos» | Falta la fila en `public.user_roles` | Asígnale el rol con el SQL de la sección 5 |
+| «Tu cuenta de Google no tiene permisos» | Falta la fila en `public.user_roles` | Asígnale el rol con el SQL de la sección 5 o desde **Permisos** |
+| El botón «Otorgar admin» falla con `permission denied` | Falta la migración de permisos de Google | Aplica `20261128120000_permisos_usuarios_google.sql` |
 | Entra pero el nombre es raro | Google no envía `nombre` | Aplica la migración de la sección 9 |
 | El registro con Google cierra la sesión antes de canjear el código | `verificarAcceso()` rechaza al no-admin | Aplica la excepción de la sección 7.3c |
 | Funciona en local pero no en producción | Falta el dominio en Google o en Supabase | Agrega origen, redirect y Site URL del dominio real |

@@ -25,6 +25,8 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nombre text not null check (char_length(trim(nombre)) between 2 and 120),
   correo text not null unique check (position('@' in correo) > 1),
+  avatar_url text,
+  proveedor text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -165,22 +167,32 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_nombre text;
+  v_avatar text;
+  v_proveedor text;
 begin
-  insert into public.profiles (id, nombre, correo)
-  values (
-    new.id,
-    coalesce(
-      nullif(trim(new.raw_user_meta_data ->> 'nombre'), ''),
-      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
-      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
-      split_part(new.email, '@', 1),
-      'Administrador'
-    ),
-    coalesce(new.email, '')
-  )
+  v_nombre := coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'nombre'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    split_part(new.email, '@', 1),
+    'Usuario'
+  );
+  v_avatar := nullif(trim(new.raw_user_meta_data ->> 'avatar_url'), '');
+  v_proveedor := coalesce(
+    nullif(trim(new.raw_app_meta_data ->> 'provider'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'provider'), ''),
+    'email'
+  );
+
+  insert into public.profiles (id, nombre, correo, avatar_url, proveedor)
+  values (new.id, v_nombre, coalesce(new.email, ''), v_avatar, v_proveedor)
   on conflict (id) do update
     set nombre = excluded.nombre,
         correo = excluded.correo,
+        avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url),
+        proveedor = excluded.proveedor,
         updated_at = now();
   return new;
 end;
@@ -212,14 +224,9 @@ comment on table public.user_roles is 'Roles de aplicación. Solo administradore
 alter table public.user_roles enable row level security;
 
 revoke all on public.user_roles from anon, authenticated;
-grant select on public.user_roles to authenticated;
+-- UPDATE es necesario porque el frontend usa upsert (INSERT ... ON CONFLICT DO UPDATE).
+grant select, insert, update, delete on public.user_roles to authenticated;
 grant all on public.user_roles to service_role;
-
-drop policy if exists user_roles_select_own on public.user_roles;
-create policy user_roles_select_own on public.user_roles
-for select
-to authenticated
-using (user_id = (select auth.uid()));
 
 create or replace function public.is_admin()
 returns boolean
@@ -240,6 +247,37 @@ revoke all on function public.is_admin() from public;
 revoke all on function public.is_admin() from anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_admin() to service_role;
+
+drop policy if exists user_roles_select_own on public.user_roles;
+create policy user_roles_select_own on public.user_roles
+for select
+to authenticated
+using (user_id = (select auth.uid()));
+
+drop policy if exists user_roles_admin_select on public.user_roles;
+create policy user_roles_admin_select on public.user_roles
+for select
+to authenticated
+using (public.is_admin());
+
+drop policy if exists user_roles_admin_insert on public.user_roles;
+create policy user_roles_admin_insert on public.user_roles
+for insert
+to authenticated
+with check (public.is_admin() and role = 'admin');
+
+drop policy if exists user_roles_admin_update on public.user_roles;
+create policy user_roles_admin_update on public.user_roles
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin() and role = 'admin');
+
+drop policy if exists user_roles_admin_delete on public.user_roles;
+create policy user_roles_admin_delete on public.user_roles
+for delete
+to authenticated
+using (public.is_admin() and user_id <> (select auth.uid()));
 
 -- Bootstrap seguro: asigna admin al usuario conocido (idempotente).
 insert into public.user_roles (user_id, role)
