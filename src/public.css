@@ -291,9 +291,11 @@
 .landing .hero {
   position: relative;
   display: flex;
-  min-height: calc(100svh - 76px);
+  width: 100%;
+  min-height: 90svh;
   flex-direction: column;
   padding: 0;
+  margin: 0;
   overflow: clip;
   scroll-margin-top: 76px;
   background: #2a3441;
@@ -304,23 +306,24 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+  overflow: hidden;
 }
 
 .landing .hero-fondo img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
-  transform: scale(1.01);
+  object-position: center 20%;
+  transform: none;
 }
 
 .landing .hero-overlay {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(90deg, rgb(21 30 40 / 74%) 0%, rgb(21 30 40 / 56%) 38%, rgb(21 30 40 / 28%) 72%, rgb(21 30 40 / 18%) 100%),
-    linear-gradient(180deg, rgb(21 30 40 / 22%) 0%, rgb(21 30 40 / 6%) 35%, rgb(21 30 40 / 48%) 100%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 65%) 0%, rgb(0 0 0 / 35%) 45%, transparent 80%);
 }
 
 .landing .hero-contenido {
@@ -1497,11 +1500,6 @@
   .landing .stat strong { font-size: 1.78rem; }
 
   .landing .stat span { font-size: 0.7rem; }
-
-  .landing .hero-overlay {
-    background:
-      linear-gradient(180deg, rgb(21 30 40 / 34%) 0%, rgb(21 30 40 / 56%) 45%, rgb(21 30 40 / 72%) 100%);
-  }
 
   .landing .hero-contenido {
     padding: 52px 0 44px;
