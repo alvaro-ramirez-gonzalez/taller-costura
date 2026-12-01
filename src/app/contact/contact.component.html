@@ -1,10 +1,10 @@
 <section id="contacto" class="contacto-seccion">
   <div class="wrap booking">
     <div class="booking-info">
-      <p class="eyebrow">Cotiza tu prenda</p>
-      <h2 class="h2 serif">Hablemos de tu prenda o proyecto.</h2>
+      <p class="eyebrow">Cotiza tu pieza</p>
+      <h2 class="h2 serif">Hablemos de tu pieza o proyecto.</h2>
       <p>
-        Cuéntanos qué prenda quieres ajustar o confeccionar y te responderemos con una
+        Cuéntanos qué pieza quieres tejer o encargar y te responderemos con una
         cotización clara, sin compromiso.
       </p>
 
@@ -13,7 +13,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
           <span>
             <b>Horario</b>
-            <span>Lunes a sábado, 9:00 a 18:00</span>
+            <span>{{ horarioAtencion }}</span>
           </span>
         </li>
         <li>
@@ -104,10 +104,10 @@
             @for (servicio of servicios; track servicio) {
               <option [value]="servicio">{{ servicio }}</option>
             }
-            @if (cliente.servicio && !servicios.includes(cliente.servicio) && cliente.servicio !== 'Otro tipo de costura especial') {
+            @if (cliente.servicio && !servicios.includes(cliente.servicio) && cliente.servicio !== 'Otro tipo de tejido especial') {
               <option [value]="cliente.servicio">{{ cliente.servicio }}</option>
             }
-            <option value="Otro tipo de costura especial">Otro tipo de costura especial</option>
+            <option value="Otro tipo de tejido especial">Otro tipo de tejido especial</option>
           </select>
           @if (servicio.invalid && (servicio.touched || intentoEnvio())) {
             <span id="contacto-servicio-error" class="field-error">Selecciona el servicio o producto que necesitas.</span>
@@ -118,19 +118,19 @@
           Tipo de solicitud
           <select id="contacto-tipo" name="tipo" [(ngModel)]="tipoSolicitud">
             <option value="Cotización">Cotización</option>
-            <option value="Cita de prueba">Cita de prueba</option>
+            <option value="Asesoría de diseño">Asesoría de diseño</option>
             <option value="Consulta general">Consulta general</option>
           </select>
         </label>
       </div>
 
       <label for="contacto-mensaje">
-        Cuéntanos el detalle de la prenda
+        Cuéntanos el detalle de la pieza
         <textarea
           id="contacto-mensaje"
           name="mensaje"
           rows="4"
-          placeholder="Escribe aquí qué prenda es y qué necesitas..."
+          placeholder="Escribe aquí qué pieza es y qué necesitas..."
           [(ngModel)]="cliente.mensaje"></textarea>
       </label>
 

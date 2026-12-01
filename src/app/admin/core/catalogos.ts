@@ -1,11 +1,10 @@
 import { CategoriaProducto, EstadoPedido, EstadoProducto, EstadoSolicitud } from './modelos';
 
 export const CATEGORIAS_PRODUCTO: CategoriaProducto[] = [
-  'Arreglos',
-  'Confección',
-  'Uniformes',
-  'Bordados',
-  'Accesorios',
+  'Bolsos',
+  'Mochilas',
+  'Tapices',
+  'Maceteros',
 ];
 
 export const ESTADOS_PRODUCTO: Array<{ valor: EstadoProducto; etiqueta: string }> = [
@@ -46,9 +45,8 @@ export const CLASE_SOLICITUD: Record<EstadoSolicitud, string> = {
 };
 
 export const ICONO_CATEGORIA: Record<CategoriaProducto, string> = {
-  Arreglos: 'content_cut',
-  Confección: 'checkroom',
-  Uniformes: 'groups',
-  Bordados: 'gesture',
-  Accesorios: 'shopping_bag',
+  Bolsos: 'shopping_bag',
+  Mochilas: 'backpack',
+  Tapices: 'wall_art',
+  Maceteros: 'potted_plant',
 };

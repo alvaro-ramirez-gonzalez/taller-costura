@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./landing/landing.component').then((m) => m.LandingComponent),
-    title: 'Julia Rosa Creaciones — Sastrería y costura a medida',
+    title: 'Julia Rosa Creaciones — Tejido artesanal a mano',
   },
   {
     path: 'productos',

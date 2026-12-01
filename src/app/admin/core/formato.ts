@@ -24,6 +24,24 @@ export function formatearFecha(fecha: string | Date): string {
   }).format(valor);
 }
 
+/**
+ * Convierte las horas en formato 24 h (por ejemplo 13:00) al formato
+ * habitual en Colombia de 12 h con a. m. / p. m. Respeta las horas que
+ * ya vienen con a. m. o p. m.
+ */
+export function formatearHorario(texto: string): string {
+  if (!texto) return '';
+  return texto
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]\.?\s?m\.?)/gi, (_, horas: string, minutos: string) => {
+      const hora = Number(horas);
+      const sufijo = hora < 12 ? 'a. m.' : 'p. m.';
+      const hora12 = hora % 12 === 0 ? 12 : hora % 12;
+      return `${hora12}:${minutos} ${sufijo}`;
+    });
+}
+
 export function formatearFechaLarga(fecha: Date): string {
   const texto = new Intl.DateTimeFormat('es-MX', {
     weekday: 'long',

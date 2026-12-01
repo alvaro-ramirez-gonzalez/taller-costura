@@ -12,9 +12,9 @@ function crearServicio(): CatalogService {
 }
 
 const datosProducto: Omit<Producto, 'id' | 'creadoEn'> = {
-  nombre: 'Ajuste de mangas',
-  descripcion: 'Arreglo de mangas con acabado invisible y planchado final.',
-  categoria: 'Arreglos',
+  nombre: 'Bolso tejido a mano',
+  descripcion: 'Bolso tejido en hilo de algodón con asas reforzadas y acabado artesanal.',
+  categoria: 'Bolsos',
   precio: 95,
   imagenes: [],
   estado: 'activo',
@@ -26,7 +26,7 @@ function filaProducto(id: string, nombre: string, estado: 'activo' | 'oculto', d
     id,
     nombre,
     descripcion: 'Descripción del producto de prueba.',
-    categoria: 'Confección' as const,
+    categoria: 'Mochilas' as const,
     precio: 100,
     imagenes: [],
     estado,
@@ -52,7 +52,7 @@ describe('CatalogService', () => {
 
   it('carga las filas y deriva los contadores de visibilidad', async () => {
     establecerFilas({
-      products: [filaProducto('a', 'Vestido de lino', 'activo'), filaProducto('b', 'Muestra interna', 'oculto')],
+      products: [filaProducto('a', 'Tapiz de lana', 'activo'), filaProducto('b', 'Muestra interna', 'oculto')],
     });
     const servicio = crearServicio();
     await servicio.cargar();
@@ -93,12 +93,12 @@ describe('CatalogService', () => {
 
     const actualizado = await servicio.actualizar(original?.id ?? '', {
       ...datosProducto,
-      nombre: 'Vestido de lino bordado',
+      nombre: 'Macetero tejido en yute',
       estado: 'oculto',
       destacado: true,
     });
 
-    expect(actualizado?.nombre).toBe('Vestido de lino bordado');
+    expect(actualizado?.nombre).toBe('Macetero tejido en yute');
     expect(actualizado?.destacado).toBe(true);
     expect(servicio.obtener(original?.id ?? '')?.estado).toBe('oculto');
     expect(servicio.ocultos()).toBe(1);

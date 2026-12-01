@@ -1,19 +1,19 @@
 # Julia Rosa Creaciones
 
-Sitio web y panel de administración para un taller de costura y sastrería. La página pública presenta los servicios del taller y permite solicitar una cotización; el panel privado centraliza la operación diaria: productos, pedidos, clientes y configuración.
+Sitio web y panel de administración para un taller de tejido artesanal. La página pública presenta las piezas y servicios del taller y permite solicitar una cotización; el panel privado centraliza la operación diaria: productos, pedidos, clientes y configuración.
 
 ## De qué trata el proyecto
 
 El proyecto reúne dos experiencias en una sola aplicación:
 
-- Un sitio público con identidad artesanal que muestra los servicios de costura, arreglos y confección, sus precios de referencia, beneficios y un espacio para solicitar cotización.
+- Un sitio público con identidad artesanal que muestra los servicios de tejido, sus precios de referencia, beneficios y un espacio para solicitar cotización.
 - Un panel administrativo privado para que el taller controle su catálogo, siga el avance de cada pedido y consulte la información de sus clientes.
 
 El acceso al panel está disponible desde el encabezado del sitio público. Cuando no hay una sesión iniciada, el botón invita a iniciar sesión; cuando el administrador ya está dentro, el mismo botón cambia a Dashboard y lo lleva al resumen del panel.
 
 ## Sitio público
 
-- Presentación del taller y su propuesta de costura y sastrería.
+- Presentación del taller y su propuesta de tejido artesanal.
 - Catálogo de servicios con descripción, precio de referencia, beneficios e iconografía propia.
 - Llamado a la acción para solicitar una cotización.
 - Sección de contacto y detalles del taller.
@@ -37,7 +37,7 @@ Dentro del panel, el botón Principal permite volver al sitio público sin cerra
 
 ## Diseño y experiencia
 
-La interfaz está completamente en español y sigue una estética de costura profesional: tonos tinta, denim, tiza, cinta métrica e hilo, texturas inspiradas en tela y detalles de sastrería. La tipografía y los componentes mantienen una jerarquía clara en todas las pantallas.
+La interfaz está completamente en español y sigue una estética de tejido artesanal: tonos cálidos, fibras naturales, texturas inspiradas en hilo y detalles hechos a mano. La tipografía y los componentes mantienen una jerarquía clara en todas las pantallas.
 
 La adaptación móvil incluye menú lateral desplegable, barra superior compacta, navegación inferior, formularios en una sola columna y tablas convertidas en tarjetas para pedidos, solicitudes, clientes y productos. La sesión se conserva al moverse entre el sitio público y el panel.
 

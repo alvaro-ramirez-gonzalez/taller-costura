@@ -42,7 +42,7 @@
               type="text"
               formControlName="nombre"
               maxlength="80"
-              placeholder="Ej. Vestido de lino a medida"
+              placeholder="Ej. Bolso tejido en hilo de algodón"
               [attr.aria-invalid]="mensajeNombre() ? 'true' : null"
               [attr.aria-describedby]="mensajeNombre() ? 'error-producto-nombre' : null" />
             @if (mensajeNombre(); as mensaje) {
@@ -60,7 +60,7 @@
               formControlName="descripcion"
               rows="5"
               maxlength="600"
-              placeholder="Describe la prenda, los materiales, las opciones de personalización y los acabados..."
+              placeholder="Describe la pieza, los materiales, las opciones de personalización y los acabados..."
               [attr.aria-invalid]="mensajeDescripcion() ? 'true' : null"
               [attr.aria-describedby]="
                 'ayuda-producto-descripcion' + (mensajeDescripcion() ? ' error-producto-descripcion' : '')

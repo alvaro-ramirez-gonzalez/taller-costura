@@ -80,9 +80,10 @@
           class="adm-input"
           type="text"
           formControlName="horario"
-          placeholder="Ej. Lunes a sábado, 9:00 a 18:00"
+          placeholder="Ej. Lunes a sábado, de 9:00 a. m. a 6:00 p. m."
           [attr.aria-invalid]="mensajeHorario() ? 'true' : null"
           [attr.aria-describedby]="mensajeHorario() ? 'error-ajuste-horario' : null" />
+        <p class="adm-field__ayuda">Usa el formato de 12 horas, por ejemplo: de 9:00 a. m. a 6:00 p. m.</p>
         @if (mensajeHorario(); as mensaje) {
           <p class="adm-error" id="error-ajuste-horario">
             <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
@@ -139,8 +140,8 @@
       </header>
       <div class="form-panel__cuerpo">
         <p class="adm-field__ayuda">
-          Mantén el nombre y el WhatsApp actualizados: son los datos que verán tus clientes cuando quieran cotizar un
-          arreglo o una confección.
+          Mantén el nombre y el WhatsApp actualizados: son los datos que verán tus clientes cuando quieran cotizar
+          una pieza tejida o un encargo.
         </p>
       </div>
     </section>

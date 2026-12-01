@@ -10,7 +10,7 @@
       <div class="encabezado-seccion">
         <p class="catalogo"><span class="material-symbols-outlined" aria-hidden="true">sell</span>Catálogo artesanal</p>
         <h2>Nuestros servicios</h2>
-        <p class="intro">Cuidamos cada puntada para conservar la forma, la caída y la durabilidad de tus prendas favoritas.</p>
+        <p class="intro">Tejemos cada pieza con calma para que conserve su forma, textura y color.</p>
       </div>
 
       <div class="rejilla">
@@ -31,6 +31,7 @@
   <app-contact
     [nombreTaller]="nombreTaller"
     [whatsapp]="whatsapp"
+    [horario]="tallerDatos().horario"
     [servicios]="titulosServicios" />
 </main>
 
@@ -38,8 +39,8 @@
   <div class="tape" aria-hidden="true"></div>
   <div class="container pie-contenido">
     <a class="pie-marca" href="#inicio">
-      <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
-      <span>{{ nombreTaller }}<small>Costura a tu medida</small></span>
+      <span class="material-symbols-outlined" aria-hidden="true">gesture</span>
+      <span>{{ nombreTaller }}<small>Tejido a tu medida</small></span>
     </a>
     <p>© {{ anio }} {{ nombreTaller }}. Todos los derechos reservados.</p>
     <nav aria-label="Enlaces del pie de página">

@@ -46,8 +46,8 @@ describe('OrdersService', () => {
   it('carga pedidos y deriva recientes, pendientes, clientes y servicios', async () => {
     establecerFilas({
       orders: [
-        filaPedido('1', 'entregado', fechaEsteMes, 100, 'Confección', 'a@ejemplo.com'),
-        filaPedido('2', 'pendiente', fechaEsteMes, 50, 'Arreglos', 'b@ejemplo.com'),
+        filaPedido('1', 'entregado', fechaEsteMes, 100, 'Bolsos', 'a@ejemplo.com'),
+        filaPedido('2', 'pendiente', fechaEsteMes, 50, 'Mochilas', 'b@ejemplo.com'),
       ],
     });
     const servicio = crearServicio();
@@ -57,7 +57,7 @@ describe('OrdersService', () => {
     expect(servicio.recientes().length).toBe(2);
     expect(servicio.cotizacionesPendientes()).toBe(1);
     expect(servicio.ingresosDelMes()).toBe(100);
-    expect(servicio.serviciosMasPedidos()[0].servicio).toBe('Confección');
+    expect(servicio.serviciosMasPedidos()[0].servicio).toBe('Bolsos');
     expect(servicio.clientes().length).toBe(2);
   });
 
@@ -68,7 +68,7 @@ describe('OrdersService', () => {
   });
 
   it('actualiza el estado y recalcula los pendientes', async () => {
-    establecerFilas({ orders: [filaPedido('1', 'pendiente', fechaEsteMes, 50, 'Arreglos', 'a@ejemplo.com')] });
+    establecerFilas({ orders: [filaPedido('1', 'pendiente', fechaEsteMes, 50, 'Mochilas', 'a@ejemplo.com')] });
     const servicio = crearServicio();
     await servicio.cargar();
 
@@ -80,7 +80,7 @@ describe('OrdersService', () => {
 
   it('archiva un pedido entregado sin afectar las métricas de ingreso', async () => {
     establecerFilas({
-      orders: [filaPedido('1', 'entregado', fechaEsteMes, 100, 'Confección', 'a@ejemplo.com')],
+      orders: [filaPedido('1', 'entregado', fechaEsteMes, 100, 'Bolsos', 'a@ejemplo.com')],
     });
     const servicio = crearServicio();
     await servicio.cargar();
@@ -99,7 +99,7 @@ describe('OrdersService', () => {
 
   it('no archiva pedidos que no estén entregados', async () => {
     establecerFilas({
-      orders: [filaPedido('1', 'pendiente', fechaEsteMes, 50, 'Arreglos', 'a@ejemplo.com')],
+      orders: [filaPedido('1', 'pendiente', fechaEsteMes, 50, 'Mochilas', 'a@ejemplo.com')],
     });
     const servicio = crearServicio();
     await servicio.cargar();

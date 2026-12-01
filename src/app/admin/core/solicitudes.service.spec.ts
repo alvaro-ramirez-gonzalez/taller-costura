@@ -14,7 +14,7 @@ const datosSolicitud = {
   nombre: 'Carmen Rodríguez',
   correo: 'Carmen@Taller.com',
   telefono: '300 123 4567',
-  servicio: 'Arreglos',
+  servicio: 'Bolsos',
   tipoSolicitud: 'Cotización',
   mensaje: 'Necesito ajustar la basta de un pantalón.',
 };

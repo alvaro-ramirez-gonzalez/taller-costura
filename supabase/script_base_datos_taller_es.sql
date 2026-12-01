@@ -42,7 +42,7 @@ create table if not exists public.workshop_settings (
   nombre text not null default 'Nombre del Taller',
   whatsapp text not null default '00000000000',
   direccion text not null default 'Calle Ejemplo 123',
-  horario text not null default 'Lunes a sábado, 9:00 a 18:00',
+  horario text not null default 'Lunes a sábado, de 9:00 a. m. a 6:00 p. m.',
   correo text not null default 'hola@nombredeltaller.com',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -67,7 +67,7 @@ end $$;
 do $$
 begin
   if not exists (select 1 from pg_type where typname = 'product_category') then
-    create type public.product_category as enum ('Arreglos', 'Confección', 'Uniformes', 'Bordados', 'Accesorios');
+    create type public.product_category as enum ('Bolsos', 'Mochilas', 'Tapices', 'Maceteros');
   end if;
 end $$;
 

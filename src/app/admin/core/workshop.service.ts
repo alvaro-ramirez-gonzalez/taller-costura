@@ -6,7 +6,7 @@ const DATOS_INICIALES: DatosTaller = {
   nombre: 'Julia Rosa Creaciones',
   whatsapp: '00000000000',
   direccion: 'Calle Ejemplo 123',
-  horario: 'Lunes a sábado, 9:00 a 18:00',
+  horario: 'Lunes a sábado, de 9:00 a. m. a 6:00 p. m.',
   correo: 'hola@juliarosacreaciones.com',
 };
 

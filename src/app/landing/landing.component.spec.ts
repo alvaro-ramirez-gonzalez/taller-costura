@@ -25,7 +25,7 @@ function filaProducto(nombre: string, estado: 'activo' | 'oculto', destacado = f
     id: nombre,
     nombre,
     descripcion: 'Descripción del producto de prueba.',
-    categoria: 'Confección' as const,
+    categoria: 'Bolsos' as const,
     precio: 540,
     imagenes: [],
     estado,
@@ -45,8 +45,8 @@ describe('LandingComponent', () => {
     const catalogo = TestBed.inject(CatalogService);
     establecerFilas({
       products: [
-        filaProducto('Blusa de seda a medida', 'activo', true),
-        filaProducto('Pantalón sin destacar', 'activo'),
+        filaProducto('Bolso tejido en algodón', 'activo', true),
+        filaProducto('Mochila sin destacar', 'activo'),
         filaProducto('Muestra confidencial del taller', 'oculto', true),
       ],
     });
@@ -57,8 +57,8 @@ describe('LandingComponent', () => {
     const seccionProductos = elemento.querySelector('#productos');
 
     expect(texto).toContain('Productos del taller');
-    expect(seccionProductos?.textContent).toContain('Blusa de seda a medida');
-    expect(seccionProductos?.textContent).not.toContain('Pantalón sin destacar');
+    expect(seccionProductos?.textContent).toContain('Bolso tejido en algodón');
+    expect(seccionProductos?.textContent).not.toContain('Mochila sin destacar');
     expect(seccionProductos?.textContent).not.toContain('Muestra confidencial del taller');
     expect(texto).toContain('1 pieza disponible');
     expect(texto).toContain('$540.00');

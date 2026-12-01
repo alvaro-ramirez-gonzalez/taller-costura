@@ -2,6 +2,7 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SolicitudesService } from '../admin/core/solicitudes.service';
+import { formatearHorario } from '../admin/core/formato';
 import { enlaceWhatsapp } from './whatsapp';
 
 @Component({
@@ -16,6 +17,7 @@ export class ContactComponent implements OnInit {
 
   @Input() nombreTaller = 'Julia Rosa Creaciones';
   @Input() whatsapp = '00000000000';
+  @Input() horario = 'Lunes a sábado, de 9:00 a. m. a 6:00 p. m.';
   @Input() servicios: string[] = [];
 
   readonly enviado = signal(false);
@@ -33,6 +35,10 @@ export class ContactComponent implements OnInit {
       if (!servicio) return;
       this.cliente.servicio = servicio;
     });
+  }
+
+  get horarioAtencion(): string {
+    return formatearHorario(this.horario);
   }
 
   get enlaceWhatsApp(): string {
@@ -93,7 +99,7 @@ export class ContactComponent implements OnInit {
       `Correo: ${this.cliente.correo.trim()}`,
       this.cliente.telefono.trim() ? `Teléfono: ${this.cliente.telefono.trim()}` : '',
       `Servicio o producto: ${this.cliente.servicio}`,
-      this.cliente.mensaje.trim() ? `Detalle de la prenda: ${this.cliente.mensaje.trim()}` : '',
+      this.cliente.mensaje.trim() ? `Detalle de la pieza: ${this.cliente.mensaje.trim()}` : '',
       '',
       '¿Podrían indicarme disponibilidad y costo estimado? Gracias.',
     ]

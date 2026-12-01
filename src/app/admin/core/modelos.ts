@@ -5,7 +5,7 @@ export interface Administrador {
   creadoEn: string;
 }
 
-export type CategoriaProducto = 'Arreglos' | 'Confección' | 'Uniformes' | 'Bordados' | 'Accesorios';
+export type CategoriaProducto = 'Bolsos' | 'Mochilas' | 'Tapices' | 'Maceteros';
 
 export type EstadoProducto = 'activo' | 'oculto';
 
